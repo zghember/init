@@ -4,6 +4,5 @@
 
 extras
 java
-nonportable                                        # office-365-apps-np
 nerd-fonts
 dorado  https://github.com/chawyehsu/dorado.git    # 国内软件：feishu、qqmusic

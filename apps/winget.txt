@@ -30,6 +30,7 @@ Tencent.WeType
 
 # === Self-updating apps (first install only) ===
 ClashVergeRev.ClashVergeRev --pin   # 系统代理 127.0.0.1:7897，自更新；pin 住避免 topgrade 升级时中途重启它
+Microsoft.Office --pin              # Microsoft 365 企业应用版，自更新。安装包地址不带版本号，微软刚更新时会报 hash 不匹配，过一阵再重跑即可
 AgileBits.1Password
 GitHub.GitHubDesktop
 Google.Chrome.EXE

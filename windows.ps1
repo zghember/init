@@ -24,6 +24,7 @@ Windows 初始化脚本（Windows 11）。
 
 不在这里管的东西：
     - Windows 11 24H2 起自带 sudo（设置 > 系统 > 开发者选项），所以不再装 gsudo
+    - Claude Code 不由这个脚本安装和配置
     - Clash Verge、QQ、微信这类自更新软件，脚本只负责首装，之后由它们自己升级
     - 日常升级统一跑 topgrade（scoop、winget、rustup、npm、pip、Claude Code、JetBrains 插件）
 #>
@@ -135,32 +136,15 @@ function Get-WingetId {
     } finally {
         Remove-Item $file -ErrorAction SilentlyContinue
     }
+    # Office 的显示名随系统语言变，winget 不一定认得出已经装了，所以直接看它自己的注册信息
+    $office = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction SilentlyContinue
+    if ($office.ProductReleaseIds) { 'Microsoft.Office' }
 }
 
 function Get-NpmPackage {
     if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { return }
     $json = npm ls -g --depth=0 --json 2>$null | Out-String
     if ($json.Trim()) { ($json | ConvertFrom-Json).dependencies.PSObject.Properties | ForEach-Object { $_.Name } }
-}
-
-function Test-PathEntry([string]$Dir) {
-    $entries = foreach ($scope in 'User', 'Machine') { [Environment]::GetEnvironmentVariable('Path', $scope) -split ';' }
-    @($entries | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\') }) -contains $Dir.TrimEnd('\')
-}
-
-# 追加到用户 PATH 末尾。直接写注册表，是为了保留 PATH 里原有的 %VAR% 写法
-function Add-UserPath([string]$Dir) {
-    $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $true)
-    try {
-        $old = [string]$key.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
-        $new = (@($old.TrimEnd(';'), $Dir) | Where-Object { $_ }) -join ';'
-        $key.SetValue('Path', $new, [Microsoft.Win32.RegistryValueKind]::ExpandString)
-    } finally {
-        $key.Close()
-    }
-    $env:Path = "$($env:Path.TrimEnd(';'));$Dir"
-    # 删一个不存在的变量，只为让系统广播环境变量变更，新开的终端才看得到新 PATH
-    [Environment]::SetEnvironmentVariable('INIT_ENV_BROADCAST', [NullString]::Value, 'User')
 }
 
 # 读全文用来比较内容：换行符统一成 LF，git 检出成 CRLF 还是 LF 不算差异
@@ -206,21 +190,9 @@ try {
     }
     $scoopApps = @(Get-ScoopApp)
 
-    # git 要先于 bucket 装好，scoop 靠它拉 bucket；Claude Code 也要靠它的 git-bash
+    # git 要先于 bucket 装好，scoop 靠它拉 bucket
     if ($scoopApps -contains 'git') { Skip-Step 'git installed' }
     else { Invoke-Tracked 'scoop install git' { scoop install git } }
-
-    $gitDir = if ($scoopApps -contains 'git') { scoop prefix git }
-    $bashVar = [Environment]::GetEnvironmentVariable('CLAUDE_CODE_GIT_BASH_PATH', 'User')
-    if ($gitDir -and $bashVar -eq (Join-Path $gitDir 'bin\bash.exe')) {
-        Skip-Step 'CLAUDE_CODE_GIT_BASH_PATH set'
-    } else {
-        Invoke-Tracked 'Set CLAUDE_CODE_GIT_BASH_PATH to scoop git-bash' {
-            $bash = Join-Path (scoop prefix git) 'bin\bash.exe'
-            if (-not (Test-Path $bash)) { throw "bash.exe not found at $bash" }
-            [Environment]::SetEnvironmentVariable('CLAUDE_CODE_GIT_BASH_PATH', $bash, 'User')
-        }
-    }
 
     $buckets = @()
     if (Get-Command scoop -ErrorAction SilentlyContinue) {
@@ -379,23 +351,6 @@ Install-Module PSReadLine -AllowPrerelease -Force -Scope CurrentUser
             Backup-File $wt
             [IO.File]::WriteAllText($wt, ($json | ConvertTo-Json -Depth 32), (New-Object Text.UTF8Encoding $false))
         }
-    }
-
-    # ---- Claude Code：官方原生安装器，装到 ~\.local\bin，之后靠 claude update 自升级 ----
-    # 安装器不改 PATH，所以既要看文件在不在，也要自己把目录加进 PATH
-    $claudeDir = Join-Path $HOME '.local\bin'
-    if (Get-Command claude -ErrorAction SilentlyContinue) {
-        Skip-Step 'Claude Code installed'
-    } else {
-        if (Test-Path (Join-Path $claudeDir 'claude.exe')) {
-            Skip-Step 'Claude Code installed'
-        } else {
-            Invoke-Tracked 'Install Claude Code (https://claude.ai/install.ps1)' {
-                & powershell -NoProfile -NonInteractive -Command 'Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression'
-            }
-        }
-        if (Test-PathEntry $claudeDir) { Skip-Step "$claudeDir in PATH" }
-        else { Invoke-Tracked "Add $claudeDir to user PATH" { Add-UserPath $claudeDir } }
     }
 
     $script:completed = $true

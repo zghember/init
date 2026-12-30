@@ -49,6 +49,3 @@ another-redis-desktop-manager
 qqmusic              # dorado bucket
 feishu               # dorado bucket
 telegram
-
-# === Office ===
-office-365-apps-np   # nonportable bucket
