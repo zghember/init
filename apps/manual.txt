@@ -14,6 +14,7 @@ WDM2VST
 
 # === Hardware & drivers ===
 NVIDIA graphics driver
+AMD Chipset Software
 HYTE Nexus
 ASUS Armoury Crate      # Microsoft Store
 HP Smart                # Microsoft Store, printer
@@ -26,7 +27,7 @@ GeeLark
 BitBrowser
 
 # === Games ===
-Steam library: E:\games\steam
+Steam library: D:\SteamLibrary
 Hearthstone (Battle.net)
 
 # === Misc ===

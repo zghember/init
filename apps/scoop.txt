@@ -18,11 +18,18 @@ nanazip
 winrar
 rustdesk
 
+# === CLI tools ===
+gh
+jq
+aws
+
 # === Dev toolchains ===
 rustup-msvc          # cargo/rustc 由 rustup 管理；MSVC 链接器来自 apps/winget.txt 里的 VS Build Tools
 temurin21-jdk
 # temurin25-jdk
 nodejs-lts
+pnpm
+bun
 python
 go
 maven
@@ -32,18 +39,16 @@ adb
 # === Dev apps ===
 jetbrains-toolbox
 cursor
-github
 reqable
 redis
 mariadb
 another-redis-desktop-manager
 
 # === IM & media ===
-qqnt                 # dorado bucket
-wechat
-qqmusic              # aki bucket
-feishu               # aki bucket
+# QQ、微信、GitHub Desktop 会自更新到 scoop 目录之外，放在 apps/winget.txt
+qqmusic              # dorado bucket
+feishu               # dorado bucket
 telegram
 
 # === Office ===
-office-365-apps-np
+office-365-apps-np   # nonportable bucket

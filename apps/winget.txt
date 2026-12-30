@@ -3,29 +3,38 @@
 #   --pin  run `winget pin add` after installing, so `topgrade` / `winget upgrade --all`
 #          leaves the app alone and it keeps updating itself.
 # Lines starting with `#` and blank lines are ignored.
+# windows.ps1 skips an id that `winget export` already reports as installed, so use the id shown there.
 
 # === Dev dependencies ===
-Microsoft.VisualStudio.2022.BuildTools --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"   # rustup 的 MSVC 工具链需要 C++ 工作负载
-Microsoft.WSL
+Microsoft.VisualStudio.BuildTools --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"   # rustup 的 MSVC 工具链需要 C++ 工作负载；这个 id 跟随最新大版本（现在是 2026）
+# Microsoft.WSL
 
 # === Utilities ===
-DigiDNA.iMazing
+appmakes.Typora
+# DigiDNA.iMazing
 
 # === 国内软件，不进 scoop ===
+Tencent.QQ.NT
+Tencent.WeChat.Universal
 Tencent.TencentMeeting
 Baidu.BaiduNetdisk
 NetEase.UURemote
+Youqu.ToDesk
 ByteDance.Lark
 NetEase.CloudMusic
 Tencent.WeType
-Tencent.WeSing
-YY.YY
-123.123pan
-Bilibili.Livehime
+# Tencent.WeSing
+# YY.YY
+# 123.123pan
+# Bilibili.Livehime
 
 # === Self-updating apps (first install only) ===
 ClashVergeRev.ClashVergeRev --pin   # 系统代理 127.0.0.1:7897，自更新；pin 住避免 topgrade 升级时中途重启它
 AgileBits.1Password
-TheBrowserCompany.Arc
+GitHub.GitHubDesktop
+Google.Chrome.EXE
+Google.Antigravity
+Google.GeminiDesktop
+# TheBrowserCompany.Arc
 AdsPower.AdsPower
-Valve.Steam                         # 现有机器的 Steam 在 E:\games\steam 且未注册到卸载列表，在那台机器上重跑会装出第二份
+Valve.Steam

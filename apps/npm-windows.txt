@@ -1,0 +1,5 @@
+# npm global packages to install on Windows (needs `nodejs-lts` from apps/scoop.txt).
+# One per line. Lines starting with `#` and blank lines are ignored.
+# macOS uses apps/npm.txt instead.
+
+@larksuite/cli

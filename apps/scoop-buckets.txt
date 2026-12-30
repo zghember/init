@@ -3,9 +3,7 @@
 # Lines starting with `#` and blank lines are ignored.
 
 extras
-versions
 java
-nonportable
+nonportable                                        # office-365-apps-np
 nerd-fonts
-aki     https://github.com/akirco/aki-apps.git     # 国内软件：feishu、qqmusic
-dorado  https://github.com/chawyehsu/dorado.git    # 国内软件：qqnt
+dorado  https://github.com/chawyehsu/dorado.git    # 国内软件：feishu、qqmusic

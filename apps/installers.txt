@@ -1,0 +1,7 @@
+# Apps that only ship an installer on their own website (no scoop / winget / Store package).
+# Format: <appx package name> <installer url> <display name>
+#   The app counts as installed when `Get-AppxPackage <appx package name>` finds it.
+#   windows.ps1 downloads the installer, checks its signature and starts it; finish the setup window by hand.
+# Lines starting with `#` and blank lines are ignored.
+
+TheBrowserCompany.Dia  https://releases.diabrowser.com/windows/release/DiaInstaller.exe  Dia   # 浏览器；scoop/winget 里叫 dia 的是同名画图软件
